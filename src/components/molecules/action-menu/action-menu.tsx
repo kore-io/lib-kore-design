@@ -1,10 +1,11 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { EllipsisVertical } from 'lucide-react';
-import { Fragment, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { Fragment, useId, useRef, type ReactElement, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { joinClassNames } from '../../../lib/class-names';
 import { useMediaQuery } from '../../../lib/use-media-query';
+import { useSheetSwap } from '../../../lib/use-sheet-swap';
 
 export interface ActionMenuItem {
   id: string;
@@ -141,8 +142,7 @@ function SheetItem({
  */
 export function ActionMenu({ label, trigger, groups, sheetTitle, className }: ActionMenuProps) {
   const wide = useMediaQuery({ query: POPOVER_QUERY, fallback: true });
-  const [open, setOpen] = useState(false);
-  const opener = useRef<HTMLButtonElement>(null);
+  const { open, setOpen, trigger: opener } = useSheetSwap({ wide });
   // Fechada por uma escolha, a folha não mexe no foco depois da ação.
   const chosen = useRef(false);
   const title = sheetTitle ?? label;
@@ -161,7 +161,7 @@ export function ActionMenu({ label, trigger, groups, sheetTitle, className }: Ac
     return (
       <DropdownMenu.Root>
         {/* O Radix decide se abre pelo disabled dele, não pelo do filho. */}
-        <DropdownMenu.Trigger asChild disabled={disabled}>
+        <DropdownMenu.Trigger asChild ref={opener} disabled={disabled}>
           {button}
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>

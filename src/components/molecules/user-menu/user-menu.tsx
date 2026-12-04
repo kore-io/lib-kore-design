@@ -1,9 +1,10 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { ChevronDown } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { joinClassNames } from '../../../lib/class-names';
 import { useMediaQuery } from '../../../lib/use-media-query';
+import { useSheetSwap } from '../../../lib/use-sheet-swap';
 import { Avatar } from '../../atoms/avatar/avatar';
 import { Divider } from '../../atoms/divider/divider';
 
@@ -71,7 +72,8 @@ function ItemContent({ item }: { item: UserMenuItem }) {
  */
 export function UserMenu({ user, activeProfile, groups, label, className }: UserMenuProps) {
   const isPopover = useMediaQuery({ query: POPOVER_QUERY, fallback: true });
-  const [open, setOpen] = useState(false);
+  // Cruzar os 768 px com o menu aberto o fecha; da folha, o foco volta ao gatilho (439(3)).
+  const { open, setOpen, trigger: opener } = useSheetSwap({ wide: isPopover });
 
   const trigger = (
     <button
@@ -95,7 +97,9 @@ export function UserMenu({ user, activeProfile, groups, label, className }: User
   if (isPopover) {
     return (
       <DropdownMenu.Root open={open} onOpenChange={setOpen}>
-        <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
+        <DropdownMenu.Trigger asChild ref={opener}>
+          {trigger}
+        </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content
             className="kore-user-menu__popover"
@@ -128,7 +132,9 @@ export function UserMenu({ user, activeProfile, groups, label, className }: User
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+      <Dialog.Trigger asChild ref={opener}>
+        {trigger}
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="kore-user-menu__overlay" />
         <Dialog.Content className="kore-user-menu__sheet" aria-describedby={undefined}>
