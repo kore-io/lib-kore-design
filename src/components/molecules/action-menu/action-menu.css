@@ -54,3 +54,52 @@
 .kore-action-menu__separator {
   @apply my-1 h-px bg-gray-300;
 }
+
+/*
+ * Folha inferior no celular (decisão 391), no desenho da folha do Menu do usuário: largura
+ * toda, raio de 24 px em cima, alça de 40 x 4 px, o título e itens de 48 px em body.lg. Mais
+ * alta que a tela, rola por dentro e deixa um décimo do fundo à vista.
+ */
+.kore-action-menu__overlay {
+  @apply fixed inset-0 z-50 bg-overlay;
+}
+
+.kore-action-menu__overlay[data-state='open'] {
+  @apply animate-overlay-in motion-reduce:animate-reduced-in;
+}
+
+.kore-action-menu__overlay[data-state='closed'] {
+  @apply animate-overlay-out motion-reduce:animate-reduced-out;
+}
+
+.kore-action-menu__sheet {
+  @apply fixed inset-x-0 bottom-0 z-50 flex max-h-9/10 flex-col overflow-y-auto rounded-t-xl border border-gray-300 bg-white px-4 pt-3 pb-6 shadow-md outline-none;
+}
+
+.kore-action-menu__sheet[data-state='open'] {
+  @apply animate-sheet-in motion-reduce:animate-reduced-in;
+}
+
+.kore-action-menu__sheet[data-state='closed'] {
+  @apply animate-sheet-out motion-reduce:animate-reduced-out;
+}
+
+.kore-action-menu__handle {
+  @apply mx-auto mb-2 h-1 w-10 shrink-0 bg-gray-300;
+}
+
+.kore-action-menu__title {
+  @apply type-label px-3 py-2 wrap-anywhere text-ink;
+}
+
+.kore-action-menu__sheet .kore-action-menu__item {
+  @apply type-body-lg min-h-12 shrink-0 p-3 text-left;
+}
+
+.kore-action-menu__sheet .kore-action-menu__item--disabled {
+  @apply justify-center;
+}
+
+.kore-action-menu__sheet .kore-action-menu__separator {
+  @apply shrink-0 border-0;
+}

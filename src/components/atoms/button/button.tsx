@@ -1,3 +1,4 @@
+import { Slot, Slottable } from '@radix-ui/react-slot';
 import type { ComponentPropsWithRef } from 'react';
 import { joinClassNames } from '../../../lib/class-names';
 
@@ -10,22 +11,32 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /**
+   * Usa o filho no lugar do `<button>`, com as classes do DS (o botão-link: o `<Link>` do
+   * roteador do app). Num link não valem `type` nem `disabled`.
+   */
+  asChild?: boolean;
 }
 
 export function Button({
   variant = 'primary',
   size = 'md',
   type = 'button',
+  asChild = false,
   className,
+  children,
   ...props
 }: ButtonProps) {
+  const Component = asChild ? Slot : 'button';
   return (
-    <button
-      type={type}
+    <Component
+      {...(!asChild && { type })}
       className={joinClassNames({
         names: ['kore-button', `kore-button--${variant}`, `kore-button--${size}`, className],
       })}
       {...props}
-    />
+    >
+      <Slottable>{children}</Slottable>
+    </Component>
   );
 }

@@ -1,9 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
 import { Button } from '../../atoms/button/button';
 import { Tag } from '../../atoms/tag/tag';
+import { Dialog } from '../dialog/dialog';
 import { ActionMenu } from './action-menu';
 
 function renderMenu({ onOpen = vi.fn(), onTrash = vi.fn() } = {}) {
@@ -178,5 +180,113 @@ describe('ActionMenu', () => {
     await user.click(screen.getByRole('button', { name: 'Ações' }));
     expect(screen.queryByText('Não aparece.')).toBeNull();
     expect(screen.getByRole('menuitem', { name: 'Abrir' })).not.toHaveAttribute('aria-disabled');
+  });
+});
+
+describe('ActionMenu no celular: a folha inferior (391)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function phone() {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+    );
+    // O jsdom não tem matchMedia no window sem o stub.
+    window.matchMedia = globalThis.matchMedia;
+  }
+
+  it('abre um diálogo com o título do app; escolher fecha e chama a ação', async () => {
+    phone();
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(
+      <ActionMenu
+        label="Ações de Ana e Marcos"
+        sheetTitle="Ana e Marcos"
+        groups={[
+          [{ id: 'open', label: 'Ver detalhes', onSelect }],
+          [{ id: 'block', label: 'Bloquear', destructive: true, onSelect: vi.fn() }],
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Ações de Ana e Marcos' }));
+    const sheet = screen.getByRole('dialog', { name: 'Ana e Marcos' });
+    expect(sheet).toHaveClass('kore-action-menu__sheet');
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByRole('separator')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver detalhes' })).toHaveFocus();
+    await expectNoA11yViolations({ container: document.body, disabledRules: ['region'] });
+    await user.click(screen.getByRole('button', { name: 'Ver detalhes' }));
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Ações de Ana e Marcos' })).toHaveFocus();
+  });
+
+  it('sem sheetTitle, o título é o label; Esc fecha e o foco volta ao ⋮', async () => {
+    phone();
+    const user = userEvent.setup();
+    renderMenu();
+    const dots = screen.getByRole('button', { name: 'Ações de Família Moreira' });
+    await user.click(dots);
+    expect(screen.getByRole('dialog', { name: 'Ações de Família Moreira' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(dots).toHaveFocus();
+  });
+
+  it('o Dialog que a ação abre recebe o foco e o devolve ao ⋮ ao fechar', async () => {
+    phone();
+    const user = userEvent.setup();
+    function Screen() {
+      const [asking, setAsking] = useState(false);
+      return (
+        <>
+          <ActionMenu
+            label="Ações"
+            groups={[[{ id: 'trash', label: 'Mover', onSelect: () => setAsking(true) }]]}
+          />
+          <Dialog
+            open={asking}
+            onOpenChange={setAsking}
+            title="Mover para a lixeira?"
+            actions={<Button onClick={() => setAsking(false)}>Cancelar</Button>}
+          />
+        </>
+      );
+    }
+    render(<Screen />);
+    await user.click(screen.getByRole('button', { name: 'Ações' }));
+    await user.click(screen.getByRole('button', { name: 'Mover' }));
+    const cancel = screen.getByRole('button', { name: 'Cancelar' });
+    await vi.waitFor(() => expect(cancel).toHaveFocus());
+    await user.click(cancel);
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Ações' })).toHaveFocus());
+  });
+
+  it('o item desabilitado não faz nada e a folha fica aberta; gatilho desabilitado não abre', async () => {
+    phone();
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const { rerender } = render(
+      <ActionMenu
+        label="Ações"
+        groups={[
+          [{ id: 'a', label: 'Alterar', disabled: true, disabledReason: 'Só o casal.', onSelect }],
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Ações' }));
+    const item = screen.getByRole('button', { name: 'Alterar' });
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    expect(item).toHaveAccessibleDescription('Só o casal.');
+    await user.click(item);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    rerender(
+      <ActionMenu label="Tags" trigger={<Button disabled>Adicionar tag</Button>} groups={[]} />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Adicionar tag' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

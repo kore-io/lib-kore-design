@@ -1,10 +1,11 @@
 /*
- * Dialog do DS v0.18: fundo overlay; cartão branco de 440 px (no celular, a tela menos
- * 16 px de cada lado), raio lg, shadow.lg, 24 px de respiro e 16 px entre os itens;
+ * Dialog do DS v0.18: fundo overlay; cartão branco de 440 px, raio lg, shadow.lg, 24 px de respiro e 16 px entre os itens;
  * título em type.heading (ink), texto em type.body.md (gray.700); ações à direita,
  * 8 px entre elas e 8 px a mais em cima. Mais alto que a tela (celular deitado, teclado
  * aberto), o cartão para 16 px antes das bordas e rola por dentro. Entra e sai em fade, no tempo do modal
  * (02 · Motion: motion.slow para entrar, um passo abaixo para sair).
+ * No celular (abaixo de 768 px) o cartão é uma folha inferior (decisão 391): largura toda,
+ * colado embaixo, raio de 24 px em cima, a alça de 40 x 4 px, e sobe da borda.
  */
 .kore-dialog__overlay {
   @apply fixed inset-0 z-50 bg-overlay;
@@ -26,16 +27,27 @@
   @apply max-w-138;
 }
 
+/* No celular, a folha inferior (decisão 391): os 16 px de cima seguem sendo o fundo. */
+.kore-dialog {
+  @apply max-md:top-auto max-md:mb-0 max-md:max-w-none max-md:px-0 max-md:pb-0;
+}
+
 .kore-dialog__card {
   @apply flex min-h-0 flex-col gap-4 overflow-y-auto rounded-lg bg-white p-6 shadow-lg;
+  @apply max-md:rounded-t-xl max-md:rounded-b-none max-md:pt-3;
+}
+
+/* A alça da folha; no computador não há. */
+.kore-dialog__card {
+  @apply max-md:before:mx-auto max-md:before:h-1 max-md:before:w-10 max-md:before:shrink-0 max-md:before:bg-gray-300;
 }
 
 .kore-dialog[data-state='open'] {
-  @apply animate-overlay-in motion-reduce:animate-reduced-in;
+  @apply animate-overlay-in max-md:animate-sheet-in motion-reduce:animate-reduced-in max-md:motion-reduce:animate-reduced-in;
 }
 
 .kore-dialog[data-state='closed'] {
-  @apply animate-overlay-out motion-reduce:animate-reduced-out;
+  @apply animate-overlay-out max-md:animate-sheet-out motion-reduce:animate-reduced-out max-md:motion-reduce:animate-reduced-out;
 }
 
 .kore-dialog__title {

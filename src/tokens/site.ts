@@ -44,6 +44,10 @@ export const siteColors = {
   noite: { label: 'Noite', primary: '#E7D3B0', primaryForeground: '#15171C', accent: '#9A8C7A' },
 } as const;
 
+/**
+ * `border` é decorativa (cartões, divisórias e molduras); `controlBorder` contorna campo, opção
+ * não marcada e área de toque, com 3:1 sobre o fundo e a superfície (WCAG 1.4.11; decisão 429).
+ */
 export const siteBackgrounds = {
   claro: {
     label: 'Claro',
@@ -52,6 +56,7 @@ export const siteBackgrounds = {
     foreground: '#1F1F1F',
     mutedForeground: '#5E5E5B',
     border: '#E4E4E1',
+    controlBorder: '#82827E',
     koreSeal: coreColors.primary.dark,
   },
   creme: {
@@ -61,6 +66,7 @@ export const siteBackgrounds = {
     foreground: '#2E2A26',
     mutedForeground: '#6B6159',
     border: '#E8DFD4',
+    controlBorder: '#8A7D70',
     koreSeal: coreColors.primary.dark,
   },
   escuro: {
@@ -70,6 +76,7 @@ export const siteBackgrounds = {
     foreground: '#F2F0EC',
     mutedForeground: '#A9A59E',
     border: '#353944',
+    controlBorder: '#737888',
     koreSeal: coreColors.primary.tint,
   },
 } as const;

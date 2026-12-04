@@ -70,4 +70,18 @@ describe('Button', () => {
     );
     await expectNoA11yViolations({ container });
   });
+
+  it('asChild: o link do app ganha as classes do DS, sem type de botão (426)', async () => {
+    const { container } = render(
+      <Button asChild variant="secondary" className="app-link">
+        <a href="/admin">Voltar</a>
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'Voltar' });
+    expect(link).toHaveAttribute('href', '/admin');
+    expect(link).not.toHaveAttribute('type');
+    expect(link.className).toBe('kore-button kore-button--secondary kore-button--md app-link');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    await expectNoA11yViolations({ container, disabledRules: ['region'] });
+  });
 });

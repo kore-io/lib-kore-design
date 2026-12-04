@@ -69,6 +69,17 @@ describe('contraste WCAG AA (texto normal, 4,5:1)', () => {
     }
   });
 
+  it.each(Object.entries(siteBackgrounds))(
+    'site: a borda de controle do fundo %s tem 3:1 (decisão 429)',
+    (_name, values) => {
+      for (const background of [values.background, values.surface]) {
+        expect(contrast({ foreground: values.controlBorder, background })).toBeGreaterThanOrEqual(
+          3,
+        );
+      }
+    },
+  );
+
   it('placeholder usa o cinza mais claro da escala que passa no campo (decisão 132)', () => {
     const lighterGrays = (['500', '600'] as const).map((step) => coreColors.gray[step]);
     for (const gray of lighterGrays) {

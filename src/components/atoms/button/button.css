@@ -19,18 +19,22 @@
   @apply type-label-lg h-12 px-5;
 }
 
+/*
+ * O hover vale para o <button> habilitado e para o botão-link (asChild), que não casa com
+ * `:enabled`: por isso `not-disabled`.
+ */
 .kore-button--primary {
-  @apply bg-primary text-primary-foreground shadow-sm enabled:hover:bg-primary-hover;
+  @apply bg-primary text-primary-foreground shadow-sm not-disabled:hover:bg-primary-hover;
 }
 
 .kore-button--secondary {
-  @apply border border-border bg-white text-primary-dark enabled:hover:bg-gray-100;
+  @apply border border-border bg-white text-primary-dark not-disabled:hover:bg-gray-100;
 }
 
 .kore-button--ghost {
-  @apply bg-transparent text-primary-dark enabled:hover:bg-primary-tint focus-visible:bg-background;
+  @apply bg-transparent text-primary-dark not-disabled:hover:bg-primary-tint focus-visible:bg-background;
 }
 
 .kore-button--destructive {
-  @apply bg-destructive text-destructive-foreground shadow-sm enabled:hover:bg-destructive-hover;
+  @apply bg-destructive text-destructive-foreground shadow-sm not-disabled:hover:bg-destructive-hover;
 }
