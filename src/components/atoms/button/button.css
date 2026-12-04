@@ -7,8 +7,9 @@
   @apply disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none;
 }
 
+/* O P (32 px) pede mais folga para os 44 px de toque, sem mudar o desenho (decisão 439(1)). */
 .kore-button--sm {
-  @apply type-label h-8 px-3;
+  @apply type-label h-8 px-3 after:-inset-y-1.75;
 }
 
 .kore-button--md {

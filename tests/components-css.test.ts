@@ -126,3 +126,18 @@ describe('CSS dos componentes (decisão 131: @apply no CSS, classes semânticas 
     }
   });
 });
+
+describe('a área de toque dos controles (decisões 158 e 439)', () => {
+  it('o botão P chega aos 44 px pelo pseudo-elemento, e o <select> tem 44 px abaixo de 1024', async () => {
+    const css = await buildComponentsCss({
+      files: listComponentStyles({ root: join(import.meta.dirname, '../src/components') }),
+      presetPath,
+    });
+    // 32 px de altura e 7 px de folga em cima e embaixo (o P secundário tem 30 px por dentro).
+    const rule = (name: string) => css.slice(css.indexOf(`.${name} {`)).split(/\n {2}\.kore-/)[0];
+    expect(rule('kore-button--sm')).toMatch(/inset-block: calc\(var\(--spacing[^)]*\) \* -1\.75\)/);
+    expect(rule('kore-select__field')).toMatch(
+      /64rem[\s\S]*min-height: calc\(var\(--spacing[^)]*\) \* 11\)/,
+    );
+  });
+});

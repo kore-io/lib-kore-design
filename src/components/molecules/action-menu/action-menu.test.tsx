@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -261,6 +261,33 @@ describe('ActionMenu no celular: a folha inferior (391)', () => {
     await vi.waitFor(() => expect(cancel).toHaveFocus());
     await user.click(cancel);
     await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Ações' })).toHaveFocus());
+  });
+
+  it('girar o aparelho com a folha aberta: ela some e o foco volta ao ⋮ (439(3))', async () => {
+    const listeners = new Set<() => void>();
+    let matches = false;
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({
+        matches,
+        addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+        removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+      })),
+    );
+    window.matchMedia = globalThis.matchMedia;
+    const user = userEvent.setup();
+    renderMenu();
+    await user.click(screen.getByRole('button', { name: 'Ações de Família Moreira' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    act(() => {
+      matches = true;
+      listeners.forEach((listener) => listener());
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('menu')).toBeNull();
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Ações de Família Moreira' })).toHaveFocus(),
+    );
   });
 
   it('o item desabilitado não faz nada e a folha fica aberta; gatilho desabilitado não abre', async () => {
