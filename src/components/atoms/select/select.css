@@ -6,6 +6,8 @@
 .kore-select__field {
   @apply h-full min-w-0 flex-1 cursor-pointer appearance-none bg-transparent outline-none;
   @apply disabled:cursor-not-allowed;
+  /* O <select> não aceita pseudo-elemento: abaixo de 1024, ele mesmo tem 44 px ou mais (439(2)). */
+  @apply max-lg:min-h-11;
 }
 
 .kore-select--placeholder .kore-select__field {
