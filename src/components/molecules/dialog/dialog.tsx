@@ -34,8 +34,8 @@ export interface DialogProps {
 }
 
 /**
- * Dialog do DS v0.18: o fundo em overlay e o cartão de 440 px (no celular, a largura da
- * tela menos 16 px de cada lado), com o título, o texto e as ações à direita. Prende o
+ * Dialog do DS v0.18: o fundo em overlay e o cartão de 440 px (no celular, uma folha
+ * inferior, decisão 391), com o título, o texto e as ações à direita. Prende o
  * foco, fecha no Esc e no fundo (Dialog do Radix), e devolve o foco a quem o tinha ao abrir.
  */
 export function Dialog({
